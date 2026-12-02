@@ -148,7 +148,8 @@ def download_arcgis_snapshot(source: GovernanceSource, *, bbox, overwrite=False,
     budget = budget or AcquisitionBudget()
     if source.snapshot_path is None:
         raise ValueError(f'ArcGIS source {source.source_id!r} has no snapshot_path')
-    destination = source.snapshot_path
+    from governance.storage import outside_checkout
+    destination = outside_checkout(source.snapshot_path)
     if destination.exists() and not overwrite:
         _validate_expected_checksum(source, destination)
         validate_snapshot(source, json.loads(destination.read_text()), bbox=bbox)
@@ -312,7 +313,8 @@ def download_arcgis_snapshot(source: GovernanceSource, *, bbox, overwrite=False,
 def download_direct_snapshot(source, *, overwrite=False, max_bytes=64_000_000, transfer_budget=None):
     if source.snapshot_path is None:
         raise ValueError(f'Direct source {source.source_id!r} has no snapshot_path')
-    destination = source.snapshot_path
+    from governance.storage import outside_checkout
+    destination = outside_checkout(source.snapshot_path)
     if destination.exists() and not overwrite:
         _validate_expected_checksum(source, destination)
         _validate_direct_receipt(source, destination, bbox=None)

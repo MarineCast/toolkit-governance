@@ -242,3 +242,61 @@ def test_cleanup_protects_legacy_required_audits(scientific_table, tmp_path):
     compact_products(root)
     assert Path(context['app_only_audit']['path']).read_bytes() == before
     assert 'audit_data' not in json.loads((root/'catalog.json').read_text())
+
+    # A v5 output no longer lists the old audit, but other retained deliveries
+    # can still depend on it. Its location alone never authorizes deletion.
+    with workspace_scope(workspace):
+        assert cleanup_workspace_data(root) is False
+    assert Path(context['app_only_audit']['path']).read_bytes() == before
+
+
+@pytest.mark.parametrize('version', [2, 3, 4, 5])
+@pytest.mark.parametrize('key', ['temporal', 'spatial', 'original_data', 'collections', 'sources', 'coverage'])
+def test_compact_rejects_changed_scientific_envelope(scientific_table, tmp_path, version, key):
+    table, metadata = scientific_table
+    public, context = compact_table(table, metadata, tmp_path/'audit', naming_version=version)
+    changed = copy.deepcopy(context)
+    changed[key] = {'invented': 'unsupported'}
+    with pytest.raises(ValueError, match='public metadata differs'):
+        restore_support(public, changed)
+    if key in context:
+        changed = copy.deepcopy(context)
+        del changed[key]
+        with pytest.raises(ValueError, match='public metadata differs'):
+            restore_support(public, changed)
+
+
+@pytest.mark.parametrize('version', [2, 3, 4, 5])
+def test_catalog_rejects_compact_dynamic_without_dates(scientific_table, tmp_path, version):
+    table, metadata = scientific_table
+    public, context = compact_table(table, metadata, tmp_path/'audit', naming_version=version)
+    context['temporal'] = {'type': 'dynamic'}
+    root = tmp_path/'delivery'
+    root.mkdir()
+    path = root/'governance-r6-dynamic.parquet'
+    pq.write_table(public.replace_schema_metadata({**(public.schema.metadata or {}),
+                   b'governance': json.dumps(context).encode()}), path)
+    binding_key, catalog_key = ('embedded_support', 'support_data') if version == 5 else ('app_only_audit', 'audit_data')
+    catalog = {'schema_version': 1, 'domain': 'governance', 'original_data': {}, 'areas': {},
+               'tables': {'6': {'dynamic': {'path': path.name, 'sha256': sha256_file(path), 'rows': 3}}},
+               catalog_key: {'6': {'dynamic': context[binding_key]}}}
+    (root/'catalog.json').write_text(json.dumps(catalog))
+    with pytest.raises(ValueError, match='non-null typed date'):
+        validate_products(root)
+
+
+@pytest.mark.parametrize('version', [2, 3, 4, 5])
+def test_compact_dynamic_preserves_cell_date_grain(scientific_table, tmp_path, version):
+    from datetime import date
+    table, metadata = scientific_table
+    # Same cell on different source dates is valid, unlike duplicate cell/date.
+    table = table.set_column(0, 'h3_index', pa.array([table['h3_index'][0].as_py()]*3))
+    table = table.add_column(1, 'date', pa.array([date(2020, 1, day) for day in (1, 2, 3)], pa.date32()))
+    metadata = copy.deepcopy(metadata)
+    metadata['temporal'] = {'type': 'dynamic'}
+    metadata['fields']['date'] = {'definition': 'Synthetic source date', 'units': None}
+    public, context = compact_table(table, metadata, tmp_path/'audit', naming_version=version)
+    validate_metric_table(public, context)
+    duplicate = public.set_column(1, 'date', pa.array([date(2020, 1, 1)]*3, pa.date32()))
+    with pytest.raises(ValueError, match='Duplicate metric row identity'):
+        validate_metric_table(duplicate, context)

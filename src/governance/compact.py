@@ -5,12 +5,12 @@ import json
 import os
 from pathlib import Path
 import shutil
-import tempfile
 from datetime import UTC, datetime
 import warnings
 
 import pyarrow.parquet as pq
 
+from .storage import operation_lock, staging_directory, RecoveryRequired
 from .app_contract import contract
 from .app_only import compact_table, upgrade_table
 from .products import METADATA_KEY, _json, validate_metric_table, validate_products
@@ -25,10 +25,7 @@ def compact_products(directory, *, audit_directory=None):
     root = Path(directory).resolve()
     if audit_directory is not None:
         warnings.warn('audit_directory is deprecated; support is embedded in final Parquets', DeprecationWarning, stacklevel=2)
-    lock = root.parent / f'.{root.name}.update.lock'
-    with lock.open('x'):
-        pass
-    try:
+    with operation_lock(root):
         validate_products(root)
         catalog = json.loads((root / 'catalog.json').read_text())
         schemas = [pq.read_schema(root / binding['path']).metadata for variants in catalog['tables'].values() for binding in variants.values()]
@@ -36,8 +33,7 @@ def compact_products(directory, *, audit_directory=None):
         if all(already):
             return validate_products(root)
         before = {'catalog.json': sha256_file(root / 'catalog.json')}
-        with tempfile.TemporaryDirectory(prefix=f'.{root.name}.compact-', dir=root.parent) as temporary:
-            stage = Path(temporary)
+        with staging_directory(root, 'compact-') as stage:
             names = []
             for resolution, variants in catalog['tables'].items():
                 for kind, binding in variants.items():
@@ -72,9 +68,10 @@ def compact_products(directory, *, audit_directory=None):
                     os.replace(stage / name, root / name)
                 result = validate_products(root)
             except BaseException:
-                for name in names:
-                    os.replace(backup / name, root / name)
+                try:
+                    for name in names:
+                        os.replace(backup / name, root / name)
+                except BaseException as error:
+                    raise RecoveryRequired(f'Recovery files retained in {stage}') from error
                 raise
         return result
-    finally:
-        lock.unlink(missing_ok=True)

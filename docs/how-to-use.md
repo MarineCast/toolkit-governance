@@ -22,7 +22,15 @@ governance validate-data /path/to/new/Governance
 
 `--original-data` names the complete flat data directory. Inputs absent from that catalog remain unavailable; no fallback network acquisition occurs. `--allow-partial` explicitly accepts qualified incomplete source support; it does not turn null into zero. An existing destination requires `--overwrite`; prefer a new review destination until the results are validated.
 
-Successful ordinary builds remove verified disposable workspace caches and coverage files after validating the final products and originals. Temporary native/overlay and publication staging are removed by the build. No external audit files are created. Shared, unrecognized, symlinked or protected inputs prevent cache cleanup; legacy required audits are protected. Failed builds retain source caches. `--keep-workspace-data` explicitly opts into retaining source caches for diagnostics.
+Downloads use `<output-directory>/raw/`; builds and final installation use unique
+run directories under `<output-directory>/tmp/`. Ordinary builds validate installed
+products before removing verified raw caches. Unknown/protected raw files prevent
+raw cleanup; unknown tmp files and old native outputs remain untouched. Failed builds
+retain raw inputs, and failed installation rollback retains recovery files. Successful
+run staging and empty operational directories are removed. `--keep-workspace-data`
+retains raw caches for diagnostics. `OriginalData/` and legacy required audits remain
+necessary provenance, not disposable raw caches. No data is written into the toolkit
+checkout; configure `GOVERNANCE_OUTPUT_DIRECTORY` outside it before acquisition.
 
 ## Inspect without losing qualification
 

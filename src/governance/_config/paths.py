@@ -23,8 +23,3 @@ def workspace_scope(workspace):
 def project_root() -> Path:
     """Return GOVERNANCE_WORKSPACE or the current working directory."""
     return Path(_WORKSPACE.get() or os.environ.get('GOVERNANCE_WORKSPACE', Path.cwd())).expanduser().resolve()
-
-
-def resolve_config_path(path: str | Path) -> Path:
-    candidate = Path(path).expanduser()
-    return candidate.resolve() if candidate.is_absolute() else (project_root() / candidate).resolve()

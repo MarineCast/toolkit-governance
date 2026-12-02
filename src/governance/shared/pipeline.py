@@ -128,6 +128,6 @@ def download_collection(
     """Acquire every available source configured for one collection."""
 
     config = load_governance_config(config_path)
-    paths = acquire_collection_sources(config, collection_id, overwrite=overwrite)
-    write_coverage_matrix(config_path, overwrite=True)
-    return paths
+    from governance.storage import operation_lock, storage_directory
+    with operation_lock(storage_directory(config.document)):
+        return acquire_collection_sources(config, collection_id, overwrite=overwrite)

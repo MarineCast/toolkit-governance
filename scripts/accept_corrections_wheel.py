@@ -1,12 +1,11 @@
 """Run outside the checkout with an installed wheel and a fresh temporary workspace.
 
-Usage: python /path/to/scripts/accept_corrections_wheel.py NEW_WORKSPACE [--h3]
+Usage: python /path/to/scripts/accept_corrections_wheel.py NEW_WORKSPACE
 """
 import importlib
-import importlib.util
 import json
 import sys
-import time
+from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
 
@@ -17,7 +16,7 @@ class BlockApplication:
 sys.meta_path.insert(0,BlockApplication())
 import governance
 assert Path(governance.__file__).is_relative_to(Path(sys.prefix))
-assert governance.__version__=='0.4.0'
+assert governance.__version__ == version('toolkit-governance')
 root=Path(sys.argv[1]).resolve()
 assert not root.exists(), 'Use a NEW temporary workspace'
 governance.initialize_workspace(root)

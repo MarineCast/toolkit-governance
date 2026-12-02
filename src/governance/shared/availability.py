@@ -19,12 +19,6 @@ BLOCKERS = {
 
 
 
-def provider_region_states(source):
-    states = {region: source.coverage.get(legacy_region, 'unknown') for region, (_, legacy_region) in REGIONS.items()}
-    if source.source_id == 'adfg_groundfish_statistical_areas':
-        states['arctic_alaska'] = 'unavailable'
-    return states
-
 def availability_matrix(config):
     rows=[]
     for category,names in CATEGORY_COLLECTIONS.items():

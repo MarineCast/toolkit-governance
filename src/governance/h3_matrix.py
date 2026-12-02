@@ -200,7 +200,8 @@ def export_h3_matrix(
         )
     ):
         raise ValueError("length_crs must be a projected CRS with metre-based axes.")
-    destination, source_grid = Path(output).resolve(), Path(grid_path).resolve()
+    from .storage import outside_checkout
+    destination, source_grid = outside_checkout(output), Path(grid_path).resolve()
     if destination.exists() and not overwrite:
         raise FileExistsError(destination)
     config = load_governance_config(config_path)

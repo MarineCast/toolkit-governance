@@ -119,6 +119,7 @@ def test_normal_build_and_offline_originals_rebuild_compact_interface(tmp_path, 
     from governance.workspace import initialize_workspace
     workspace = tmp_path / 'workspace'; initialize_workspace(workspace)
     monkeypatch.setenv('GOVERNANCE_WORKSPACE', str(workspace))
+    monkeypatch.setenv('GOVERNANCE_OUTPUT_DIRECTORY', str(tmp_path/'Governance'))
     config_path = workspace / 'config/data/governance/governance.yaml'
     values = yaml.safe_load(config_path.read_text())
     values['collections'] = {GROUP: values['collections'][GROUP]}

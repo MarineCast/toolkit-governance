@@ -138,6 +138,8 @@ def load_governance_config(path: str | Path = DEFAULT_CONFIG_PATH, *, workspace:
         "schema_version", "area", "common_config_path", "clipping", "raw", "output",
         "catalog_path", "coverage_regions", "sources", "collections", "selected_collection",
     })
+    from governance.storage import data_path
+
     raw = _mapping(document.data, "governance configuration")
     if type(raw.get("schema_version")) is not int or raw.get("schema_version") != 1:
         raise ValueError("Governance configuration schema_version must equal 1.")
@@ -217,8 +219,8 @@ def load_governance_config(path: str | Path = DEFAULT_CONFIG_PATH, *, workspace:
             provider=str(values["provider"]),
             acquisition_type=str(values["acquisition_type"]),
             url=str(values["url"]),
-            local_path=document.resolve_path(str(local)) if local else None,
-            snapshot_path=document.resolve_path(str(snapshot)) if snapshot else None,
+            local_path=data_path(document, str(local)) if local else None,
+            snapshot_path=data_path(document, str(snapshot)) if snapshot else None,
             archive_member=str(archive_member) if archive_member else None,
             archive_layer=str(archive_layer) if archive_layer else None,
             expected_sha256=expected_sha256,
@@ -273,8 +275,8 @@ def load_governance_config(path: str | Path = DEFAULT_CONFIG_PATH, *, workspace:
             display_name=str(values["display_name"]),
             normalization_profile=str(values["normalization_profile"]),
             source_ids=source_ids,
-            artifact_path=document.resolve_path(str(values["artifact_path"])),
-            manifest_path=document.resolve_path(str(values["manifest_path"])),
+            artifact_path=data_path(document, str(values["artifact_path"])),
+            manifest_path=data_path(document, str(values["manifest_path"])),
             color=str(values["color"]),
             default_visible=strict_bool(values.get("default_visible", False), f"collections.{collection_id}.default_visible"),
             implementation_status=str(values.get("implementation_status", "planned")),
@@ -288,9 +290,9 @@ def load_governance_config(path: str | Path = DEFAULT_CONFIG_PATH, *, workspace:
         clip_crs=str(clipping["crs"]),
         clip_method=str(clipping["method"]),
         clip_tolerance_degrees=tolerance,
-        snapshot_root=document.resolve_path(str(raw_paths["snapshot_root"])),
-        processed_root=document.resolve_path(str(output["processed_root"])),
-        coverage_matrix_path=document.resolve_path(str(output["coverage_matrix_path"])),
+        snapshot_root=data_path(document, str(raw_paths["snapshot_root"])),
+        processed_root=data_path(document, str(output["processed_root"])),
+        coverage_matrix_path=data_path(document, str(output["coverage_matrix_path"])),
         catalog_path=document.resolve_path(str(raw["catalog_path"])),
         coverage_regions=regions,
         sources=sources,

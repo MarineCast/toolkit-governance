@@ -141,6 +141,13 @@ def restore_support(table, metadata):
     header = json.loads(audit.schema.metadata[AUDIT_KEY])
     if header['schema'] != AUDIT_SCHEMA:
         raise ValueError('Unsupported governance audit schema')
+    # Projection changes only fields, presentation contract and support binding.
+    # Every other scientific/provenance value must remain bound to the audit.
+    projected_keys = {'fields', 'application_contract', 'app_only_audit', 'embedded_support'}
+    original_metadata = header['original_metadata']
+    if ({key: value for key, value in metadata.items() if key not in projected_keys}
+            != {key: value for key, value in original_metadata.items() if key not in projected_keys}):
+        raise ValueError('Governance public metadata differs from audited scientific metadata')
     keys = ['h3_index'] + (['date'] if 'date' in table.column_names else [])
     # Dynamic rows may repeat H3; join on both keys without serializing identities.
     source_keys = audit.select(keys).to_pandas()

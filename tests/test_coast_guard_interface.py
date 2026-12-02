@@ -55,6 +55,7 @@ def test_normal_build_and_offline_originals_rebuild_keep_only_combined_fields(tm
     from governance.shared.config import load_governance_config
     from governance.products import build_products, validate_products
     workspace=tmp_path/'workspace';initialize_workspace(workspace);monkeypatch.setenv('GOVERNANCE_WORKSPACE',str(workspace))
+    monkeypatch.setenv('GOVERNANCE_OUTPUT_DIRECTORY', str(tmp_path/'Governance'))
     path=workspace/'config/data/governance/governance.yaml';values=yaml.safe_load(path.read_text())
     values['collections']={GROUP:values['collections'][GROUP]};ids=values['collections'][GROUP]['source_ids']
     values['sources']={sid:values['sources'][sid] for sid in ids};path.write_text(yaml.safe_dump(values))

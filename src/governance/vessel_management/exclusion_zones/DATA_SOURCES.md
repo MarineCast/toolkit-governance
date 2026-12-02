@@ -101,8 +101,10 @@ binding remains immutable. FWS’s explicit `RSL_TYPE = 'NWR'` selector now matc
 its retained official acquisition receipt. Paired configs remain identical.
 
 Producer packaged crosswalks pin source identity and WKB hashes and fail closed
-on drift. Offline `build --original-data` and `refresh.stage_refresh` use retained
-sources, explicit supplied cells and standard normalizers. Current evidence and
+on drift. Offline `build --original-data` uses retained sources, explicit supplied
+cells and standard normalizers. The historical `refresh.stage_refresh` helper was
+removed on 2026-11-03 because it required retired physical support columns; use
+the standard build into a separate review destination. Current evidence and
 independent all-cell replay are in
 `Reports/governance-exclusions-2026-10-19/completion-report.json` at workspace root.
 Earlier qualification/expansion reports are historical increments. One current

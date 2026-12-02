@@ -27,6 +27,12 @@ def sha256_file(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def shapefile_components(source: Path) -> list[Path]:
+    """List the same-stem members covered by the existing dataset digest."""
+    return sorted(candidate for candidate in source.parent.glob(f"{source.stem}.*")
+                  if not candidate.name.endswith(('.metadata.json', '.part', '.lock')))
+
+
 def sha256_dataset(path: str | Path) -> str:
     """Hash one file or an entire sidecar-based vector dataset deterministically."""
 
@@ -36,8 +42,7 @@ def sha256_dataset(path: str | Path) -> str:
     if source.suffix.lower() == ".shp":
         # Acquisition receipts are provenance companions, not vector components;
         # including their own checksum field would create a circular hash.
-        candidates = sorted(candidate for candidate in source.parent.glob(f"{source.stem}.*")
-                            if not candidate.name.endswith(('.metadata.json', '.part', '.lock')))
+        candidates = shapefile_components(source)
     elif source.is_dir():
         candidates = sorted(item for item in source.rglob("*") if item.is_file())
     else:
@@ -50,7 +55,8 @@ def sha256_dataset(path: str | Path) -> str:
 
 
 def atomic_write_json(path: str | Path, payload: Any, *, overwrite: bool = False) -> Path:
-    destination = Path(path)
+    from governance.storage import outside_checkout
+    destination = outside_checkout(path)
     if destination.exists() and not overwrite:
         raise FileExistsError(f"Output already exists: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +77,8 @@ def atomic_write_geoparquet(
     *,
     overwrite: bool = False,
 ) -> Path:
-    destination = Path(path)
+    from governance.storage import outside_checkout
+    destination = outside_checkout(path)
     if destination.exists() and not overwrite:
         raise FileExistsError(f"Output already exists: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -237,7 +244,8 @@ def publish_native_pair(frame, artifact_path, manifest_path, payload, *, overwri
     Readers still verify the hash: two file renames are not a crash-atomic transaction.
     Immutable releases provide the stronger multi-product boundary.
     """
-    artifact_path, manifest_path = Path(artifact_path), Path(manifest_path)
+    from governance.storage import outside_checkout
+    artifact_path, manifest_path = outside_checkout(artifact_path), outside_checkout(manifest_path)
     artifact_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     lock = artifact_path.with_suffix(artifact_path.suffix + '.lock')

@@ -2,6 +2,22 @@
 
 ## Files and row identity
 
+`raw/` and `tmp/` are reserved operational directories inside the delivery root.
+Acquisition writes source payloads and receipts to `raw/`; ordinary builds stage
+native geometry, coverage, grids and metrics in unique run directories under `tmp/`.
+Publication and compaction also stage there, with small run ownership records.
+They are not catalog products and validators exclude their contents from the final
+file inventory. Other unexpected files still fail validation. Reserved directories
+must be real directories, not symbolic links. Data writes inside the toolkit
+checkout are rejected.
+
+The writer lock is `tmp/update.lock`. Publication preserves operational directories,
+backs up the existing final files inside its staging directory, installs the catalog
+last and validates the installed result. Handled failures roll back; a failed rollback
+retains recovery files. This is not a crash-atomic directory swap: concurrent readers
+must honor catalog checksums and retry while an update is in progress. Stale locks or
+interrupted-run staging require inspection, never an automatic sweep.
+
 The delivery directory contains `catalog.json`, `governance-r<resolution>-static.parquet`, at most one `governance-r<resolution>-dynamic.parquet` per resolution and `OriginalData/<source-id>/geometry.parquet`. No release/generation directories, current pointers, manifest sidecars or duplicated native/study bundles are public outputs.
 
 Static row identity is the unique string `h3_index` at the declared resolution. Dynamic identity adds a non-null Arrow date/timestamp `date` supported by source temporal evidence. Current reference inventories are static. Retrieval/build time, establishment year and unknown effective dates must never be converted into an artificial daily history. Supplied H3 membership and resolution are preserved.
@@ -22,11 +38,11 @@ Contract v5 stores the same selected features and H3 identity, using concise low
 
 The support binding uses schema `governance.embedded_support.v1`, encoding `zlib_parquet_v1`, SHA-256 of the compressed bytes, row count and column names. Its payload is a zlib-compressed Parquet member; compression includes the complete scientific dictionary. It has no filesystem path. The final table checksum covers these bytes as well. New deliveries are portable as a complete Data/Governance directory; no workspace audit directory, coverage file, native matrix, manifest or intermediate evidence file is required afterward.
 
-Successful ordinary builds validate final products/originals, then remove verified disposable workspace source caches and coverage files. Temporary native, overlay and publication staging are removed. No new external audit or compaction receipt is written. Explicit caller-owned inputs, configuration, unrecognized/shared files and required legacy audits are protected; failed builds preserve source caches. `--keep-workspace-data` is an explicit diagnostic opt-out for source-cache cleanup.
+Successful ordinary builds validate final products/originals, then remove `raw/` only when every source payload and receipt is retained in the validated originals and no unrecognized or protected files are present there. Same-stem locks, unfinished downloads and unrecognized shapefile sidecars preserve the entire raw directory. Custom caches outside the selected delivery are untouched. Temporary native, coverage, overlay and publication staging created by that build are removed; empty `raw/` and `tmp/` directories need not remain. No new external audit or compaction receipt is written. Explicit caller-owned inputs, configuration, unrecognized/shared files and required legacy audits are protected; failed builds preserve source caches. `--keep-workspace-data` is an explicit diagnostic opt-out for source-cache cleanup.
 
 `governance --workspace WORKSPACE compact-data DIRECTORY` explicitly converts a selected validated legacy directory to v5 offline. It restores existing support, embeds it, verifies reconstruction/readback, preserves originals, `REVIEW_RESULTS.txt` and source/build dates, publishes catalog bindings last and rolls back handled failures. `compacted_at_utc` records conversion time. Repeating it on validated v5 products is a no-op. The retired `--audit-directory` argument is accepted for compatibility but creates no directory. Existing legacy audit inputs are preserved; conversion does not sweep historical evidence or other products.
 
-Legacy v1 retains its original support columns; v2/v3 retain typed public memberships; v4 uses readable names and external support. These remain readable without rewriting their bytes. **Legacy v2–v4 still require their checksum-bound external audits at their recorded paths.** Cache cleanup protects any audits required by the retained product. The membership policy remains `unique_readable_membership_names_v1`. Validation reconstructs support and checks memberships, statuses, the materialized view and boolean consistency; it does not establish current law, completeness or model eligibility.
+Legacy v1 retains its original support columns; v2/v3 retain typed public memberships; v4 uses readable names and external support. These remain readable without rewriting their bytes. **Legacy v2–v4 still require their checksum-bound external audits at their recorded paths.** Cache cleanup protects audits required by the retained product and leaves unrecognized processed files intact, including legacy audits not referenced by that product. Existing processed directories are not assumed disposable; old coverage files, checkpoints and native artifacts outside the current run are preserved. No whole-workspace cleanup is performed. The membership policy remains `unique_readable_membership_names_v1`. Validation checks public H3/date grain before reconstructing support, requires scientific/provenance metadata to match the saved support envelope, and checks memberships, statuses, the materialized view and boolean consistency; it does not establish current law, completeness or model eligibility.
 
 ## Fields and units
 

@@ -6,6 +6,14 @@ It has no application or sibling-toolkit runtime dependency. Start with README.m
 
 ## Public outputs
 
+- User-approved storage (2026-11-03): acquisition caches go under the selected
+  `Data/Governance/raw/`; build, publication and compaction staging go under
+  `Data/Governance/tmp/`. These reserved directories are operational, not public
+  products. Never write data into the toolkit checkout. After validated success,
+  remove only verified retained-source caches and run-owned staging; preserve
+  unknown files, required legacy audits and failed-run raw inputs. Do not migrate
+  or sweep historical repository data automatically.
+
 - Write one static and at most one dynamic metric Parquet per supplied H3 resolution in
   `Data/Governance`, a small `catalog.json` with update times per collection/domain area,
   and one source GeoParquet per dataset under `OriginalData/<source-id>/geometry.parquet`.

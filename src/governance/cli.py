@@ -23,6 +23,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_argument('--verify-artifacts', action='store_true', help='Check retained internal native products, when present.')
     sub = commands.add_parser('download', help='Explicitly acquire one configured collection into the source workspace.')
     sub.add_argument('collection')
+    sub.add_argument('--output-directory', type=Path, help='Delivery root; acquired snapshots go under raw/.')
     sub.add_argument('--config', default=None)
     sub.add_argument('--overwrite', action='store_true')
     for name in ('build', 'export-data'):
@@ -37,7 +38,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sub.add_argument('--length-crs', default='EPSG:32610')
             sub.add_argument('--allow-partial', action='store_true')
             sub.add_argument('--keep-workspace-data', action='store_true',
-                             help='Retain disposable source caches and old processed data after a successful build.')
+                             help='Retain raw source caches after a successful build.')
         else:
             sub.add_argument('--matrix', required=True, type=Path)
     sub = commands.add_parser('validate-data', help='Check the flat catalog, checksums, and embedded contracts.')
@@ -45,12 +46,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = commands.add_parser('compact-data', help='Keep selected features plus H3, with scientific support inside final Parquets.')
     sub.add_argument('directory', type=Path)
     sub.add_argument('--audit-directory', type=Path, help=argparse.SUPPRESS)
-    sub = commands.add_parser('clean-workspace', help='Remove disposable workspace data after verifying saved outputs and originals.')
+    sub = commands.add_parser('clean-workspace', help='Remove verified raw caches after checking saved outputs and originals.')
     sub.add_argument('directory', type=Path, help='Verified flat governance output to retain.')
     sub.add_argument('--config', default=None)
     args = parser.parse_args(argv)
     from .run_settings import resolve_settings
     from ._config.paths import workspace_scope
+    from .storage import data_scope
     try:
         settings = resolve_settings(workspace=args.workspace, env_file=args.env_file,
             config_path=getattr(args, 'config', None),
@@ -63,7 +65,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.output_directory = settings.output_directory
         if args.command == 'build':
             args.grid, args.original_data = settings.grid_paths, settings.original_data
-        with workspace_scope(settings.workspace):
+        with workspace_scope(settings.workspace), data_scope(settings.output_directory):
             return _dispatch(args)
     except (ValueError, RuntimeError, OSError, ImportError) as error:
         parser.error(str(error))

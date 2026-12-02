@@ -140,8 +140,8 @@ collections:
     category: protected_areas
     display_name: Marine protected areas
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/protected_areas/marine_protected_areas/marine_protected_areas.parquet
-    manifest: data/processed/domain/governance/protected_areas/marine_protected_areas/manifest.json
+    artifact: tmp/native/protected_areas/marine_protected_areas/marine_protected_areas.parquet
+    manifest: tmp/native/protected_areas/marine_protected_areas/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -495,8 +495,8 @@ collections:
     category: protected_areas
     display_name: Critical Habitat reference inventory
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/protected_areas/critical_habitat/critical_habitat.parquet
-    manifest: data/processed/domain/governance/protected_areas/critical_habitat/manifest.json
+    artifact: tmp/native/protected_areas/critical_habitat/critical_habitat.parquet
+    manifest: tmp/native/protected_areas/critical_habitat/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     scientific_features:
@@ -649,8 +649,8 @@ collections:
     category: protected_areas
     display_name: NOAA national marine sanctuaries
     implementation_status: implemented
-    artifact: data/processed/domain/governance/protected_areas/national_marine_sanctuaries/national_marine_sanctuaries.parquet
-    manifest: data/processed/domain/governance/protected_areas/national_marine_sanctuaries/manifest.json
+    artifact: tmp/native/protected_areas/national_marine_sanctuaries/national_marine_sanctuaries.parquet
+    manifest: tmp/native/protected_areas/national_marine_sanctuaries/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -914,8 +914,8 @@ collections:
     category: protected_areas
     display_name: Selected U.S. and Canadian wildlife refuge reference inventory
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/protected_areas/wildlife_refuges/wildlife_refuges.parquet
-    manifest: data/processed/domain/governance/protected_areas/wildlife_refuges/manifest.json
+    artifact: tmp/native/protected_areas/wildlife_refuges/wildlife_refuges.parquet
+    manifest: tmp/native/protected_areas/wildlife_refuges/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -1078,8 +1078,8 @@ collections:
     category: protected_areas
     display_name: ECCC reported marine classifications
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/protected_areas/conservation_designations/conservation_designations.parquet
-    manifest: data/processed/domain/governance/protected_areas/conservation_designations/manifest.json
+    artifact: tmp/native/protected_areas/conservation_designations/conservation_designations.parquet
+    manifest: tmp/native/protected_areas/conservation_designations/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -1253,8 +1253,8 @@ collections:
     category: jurisdiction
     display_name: International boundaries
     implementation_status: implemented
-    artifact: data/processed/domain/governance/jurisdiction/international_boundaries/international_boundaries.parquet
-    manifest: data/processed/domain/governance/jurisdiction/international_boundaries/manifest.json
+    artifact: tmp/native/jurisdiction/international_boundaries/international_boundaries.parquet
+    manifest: tmp/native/jurisdiction/international_boundaries/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -1507,8 +1507,8 @@ collections:
     category: jurisdiction
     display_name: U.S. and Canadian maritime zone limits
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/jurisdiction/federal_waters/federal_maritime_limits.parquet
-    manifest: data/processed/domain/governance/jurisdiction/federal_waters/manifest.json
+    artifact: tmp/native/jurisdiction/federal_waters/federal_maritime_limits.parquet
+    manifest: tmp/native/jurisdiction/federal_waters/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -1737,8 +1737,8 @@ collections:
     category: jurisdiction
     display_name: State seaward boundary lines
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/jurisdiction/state_provincial_waters/state_seaward_boundaries.parquet
-    manifest: data/processed/domain/governance/jurisdiction/state_provincial_waters/manifest.json
+    artifact: tmp/native/jurisdiction/state_provincial_waters/state_seaward_boundaries.parquet
+    manifest: tmp/native/jurisdiction/state_provincial_waters/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -1905,8 +1905,8 @@ collections:
     category: jurisdiction
     display_name: Regional Boundaries
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/jurisdiction/county_regional_boundaries/county_regional_boundaries.parquet
-    manifest: data/processed/domain/governance/jurisdiction/county_regional_boundaries/manifest.json
+    artifact: tmp/native/jurisdiction/county_regional_boundaries/county_regional_boundaries.parquet
+    manifest: tmp/native/jurisdiction/county_regional_boundaries/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -2060,8 +2060,8 @@ collections:
     category: jurisdiction
     display_name: BIA and NRCan administrative references; not traditional territories
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/jurisdiction/tribal_first_nations_areas/tribal_first_nations_areas.parquet
-    manifest: data/processed/domain/governance/jurisdiction/tribal_first_nations_areas/manifest.json
+    artifact: tmp/native/jurisdiction/tribal_first_nations_areas/tribal_first_nations_areas.parquet
+    manifest: tmp/native/jurisdiction/tribal_first_nations_areas/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -2230,8 +2230,8 @@ collections:
     category: fisheries_management
     display_name: Fisheries management areas
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/fisheries_management/management_areas/management_areas.parquet
-    manifest: data/processed/domain/governance/fisheries_management/management_areas/manifest.json
+    artifact: tmp/native/fisheries_management/management_areas/management_areas.parquet
+    manifest: tmp/native/fisheries_management/management_areas/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -2429,8 +2429,8 @@ collections:
     category: vessel_management
     display_name: Shipping Lanes typed reference components
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/vessel_management/shipping_lanes/shipping_lanes.parquet
-    manifest: data/processed/domain/governance/vessel_management/shipping_lanes/manifest.json
+    artifact: tmp/native/vessel_management/shipping_lanes/shipping_lanes.parquet
+    manifest: tmp/native/vessel_management/shipping_lanes/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -2594,8 +2594,8 @@ collections:
     category: vessel_management
     display_name: Traffic Separation Schemes typed reference components
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/vessel_management/traffic_separation_schemes/traffic_separation_schemes.parquet
-    manifest: data/processed/domain/governance/vessel_management/traffic_separation_schemes/manifest.json
+    artifact: tmp/native/vessel_management/traffic_separation_schemes/traffic_separation_schemes.parquet
+    manifest: tmp/native/vessel_management/traffic_separation_schemes/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -2759,8 +2759,8 @@ collections:
     category: vessel_management
     display_name: Exclusion Zones static activity restriction references
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/vessel_management/exclusion_zones/zones.parquet
-    manifest: data/processed/domain/governance/vessel_management/exclusion_zones/manifest.json
+    artifact: tmp/native/vessel_management/exclusion_zones/zones.parquet
+    manifest: tmp/native/vessel_management/exclusion_zones/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -2963,8 +2963,8 @@ collections:
     category: vessel_management
     display_name: Fixed speed restriction zones
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/vessel_management/speed_restriction_zones/zones.parquet
-    manifest: data/processed/domain/governance/vessel_management/speed_restriction_zones/manifest.json
+    artifact: tmp/native/vessel_management/speed_restriction_zones/zones.parquet
+    manifest: tmp/native/vessel_management/speed_restriction_zones/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:
@@ -3163,8 +3163,8 @@ collections:
     category: administrative_context
     display_name: Distinct USCG sector and CCG region references
     implementation_status: implemented_partial
-    artifact: data/processed/domain/governance/administrative_context/coast_guard_sectors/coast_guard_sectors.parquet
-    manifest: data/processed/domain/governance/administrative_context/coast_guard_sectors/manifest.json
+    artifact: tmp/native/administrative_context/coast_guard_sectors/coast_guard_sectors.parquet
+    manifest: tmp/native/administrative_context/coast_guard_sectors/manifest.json
     map_layer: true
     model_policy: ineligible_pending_temporal_leakage_review
     features:

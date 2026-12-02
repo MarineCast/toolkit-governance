@@ -8,7 +8,7 @@ Run `governance --help` and `governance COMMAND --help` for the installed versio
 | `availability` | Read configured regional source qualifications |
 | `preflight` | Inspect readiness without acquisition |
 | `catalog` | Validate source/collection catalog; `--config`, optional `--verify-artifacts` |
-| `download COLLECTION` | Explicit source acquisition; `--config`, `--overwrite`; source provisioning limits apply |
+| `download COLLECTION` | Explicit source acquisition into delivery `raw/`; `--config`, `--output-directory`, `--overwrite`; source provisioning limits apply |
 | `build` | Offline public build; repeat `--grid`, `--output-directory`, optional `--original-data`, `--config`, `--allow-partial`, `--length-crs`, `--software-revision`, `--overwrite`, `--keep-workspace-data` |
 | `export-data` | Export an already built internal matrix; `--matrix`, `--output-directory`, `--config`, `--software-revision`, `--overwrite` |
 | `compact-data DIRECTORY` | Offline self-contained projection; scientific support is embedded in final Parquets; no source acquisition or audit sidecars |
