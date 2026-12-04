@@ -16,7 +16,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e '.[test]'
       - run: python -m pip check
-      - run: python -m pytest -q
+      - name: Run offline suite with checkout-scoped delivery
+        run: |
+          test ! -e .env
+          printf 'GOVERNANCE_OUTPUT_DIRECTORY="%s"\n' "$RUNNER_TEMP/governance-delivery" > .env
+          python -m pytest -q
       - run: governance --help
       - run: python -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/dist"
       - name: Installed wheel smoke test

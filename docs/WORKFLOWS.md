@@ -2,6 +2,12 @@
 
 Work from the owning checkout. Read AGENTS.md, affected source/tests and the relevant DATA_SOURCES.md before changing scientific behavior. Source and tests outrank stale prose. Keep `config/` and packaged `src/governance/resources/config/` defaults byte-identical.
 
+In a fresh clone, give tests that read the checkout catalog their own external delivery directory. From the checkout, run the following once. The command preserves an existing local configuration. Keep this setting in the checkout's `.env` so tests that initialize independent temporary workspaces can use their own storage.
+
+```sh
+test -e .env || printf 'GOVERNANCE_OUTPUT_DIRECTORY="%s"\n' "$(mktemp -d)" > .env
+```
+
 ```sh
 python -m pip install -e '.[test,docs]'
 python -m pytest -q
